@@ -66,6 +66,7 @@ The default values of the package are:
 | beebmx.kirby-blade.views      | site/cache/views | (string) | Location of the views cached                      |
 | beebmx.kirby-blade.directives | []               | (array)  | Array with the custom directives                  |
 | beebmx.kirby-blade.ifs        | []               | (array)  | Array with the custom if statements               |
+| beebmx.kirby-blade.blaze      | true             | (bool)   | Compile the components marked with `@blaze`       |
 
 All the values can be updated in the `config.php` file.
 
@@ -366,6 +367,72 @@ Then render the fonts and the assets in the `<head>` of your layout:
 
 `@fonts` renders the preload tags and the `@font-face` rules of every font. Each font gets an alias and a CSS variable from its name (`inter` and `--font-inter`), so you can render only some of them with `@fonts('inter')` or `@fonts(['inter', 'mono'])`. In development, both directives use the Vite dev server while its `hot` file exists.
 
+## Blaze
+
+Kirby Blade comes with [Blaze](https://github.com/livewire/blaze), which compiles anonymous components into PHP functions and skips most of Blade's rendering overhead. Add the `@blaze` directive at the top of a component to optimize it:
+
+```php
+<!-- ../templates/components/button.blade.php -->
+
+@blaze
+
+@props(['type' => 'button'])
+
+<button {{ $attributes->merge(['type' => $type]) }}>
+    {{ $slot }}
+</button>
+```
+
+The component is used the same way, `<x-button type="submit">Send</x-button>`, and renders the same HTML. Components without `@blaze` are still rendered by Blade.
+
+Blaze's strategies are passed as parameters of the directive:
+
+```php
+@blaze(memo: true) // Renders the component once for the same props, only for components without slots
+
+@blaze(fold: true) // Renders the component into static HTML when the template is compiled
+```
+
+A component with `fold: true` is only folded when its props are static. You can tune this with `safe` and `unsafe`:
+
+| Parameter | Type    | Default | Description                                  |
+|:----------|:--------|:--------|:---------------------------------------------|
+| `fold`    | (bool)  | false   | Enable compile-time folding                  |
+| `memo`    | (bool)  | false   | Enable runtime memoization                   |
+| `safe`    | (array) | []      | Props that may fold even when dynamic        |
+| `unsafe`  | (array) | []      | Props that should abort folding when dynamic |
+
+```php
+@blaze(fold: true, safe: ['level']) // Folds even when level is dynamic, like :level="$level"
+
+@blaze(fold: true, unsafe: ['slot']) // Doesn't fold when the component has content in its slot
+```
+
+`safe` and `unsafe` also accept slot names, `attributes` for the attributes that aren't props, and `*` for all of them.
+
+Read the [Blaze documentation](https://github.com/livewire/blaze#compile-time-folding) before using `fold`, since a folded component that depends on runtime data renders stale HTML.
+
+Blaze has some limitations, so a component marked with `@blaze`:
+
+- Can't be a class component
+- Doesn't have the `$component` variable
+- Doesn't trigger view composers or creators
+- Shares `@aware` values only with parents marked with `@blaze`
+- Can't be rendered with `view()`, only with its `<x-...>` tag
+
+Blaze is enabled by default. You can disable it in your `config.php`, and the components marked with `@blaze` are rendered by Blade:
+
+```php
+'beebmx.kirby-blade.blaze' => false,
+```
+
+Views compiled with and without Blaze are stored apart, so you can turn Blaze on and off without clearing them.
+
+> [!IMPORTANT]
+> After adding or removing `@blaze` in a component that is already used, clear the compiled views with `kirby view:clear`. Until the templates that use the component are compiled again, it renders nothing (when added) or fails (when removed).
+
+Blaze's directory optimization (`Blaze::optimize()`) and its debugger are not supported.
+
 ## Conflicts
 
 Kirby declares some global helpers whose names clash with helpers from Laravel and other packages. The most common one is `e()`, which Laravel's `illuminate/support` package declares too, which ends with a `Cannot redeclare function e()` error.
@@ -391,6 +458,10 @@ Helpers::dump($variable); // instead of dump($variable)
 
 Response::go('/blog'); // instead of go('/blog')
 ```
+
+### Laravel helpers
+
+Blaze calls Laravel's `app()` and `config()` helpers, so Kirby Blade declares them when they don't exist. `app()` returns Kirby Blade's container, and `config()` its configuration. Since PHP function names are case-insensitive, a site that declares its own `app()` or `App()` function ends with a `Cannot redeclare function app()` error. Rename that function, or declare it inside `function_exists()`.
 
 ### Defining the constants yourself
 

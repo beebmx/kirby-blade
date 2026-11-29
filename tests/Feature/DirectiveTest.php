@@ -6,7 +6,7 @@ use Beebmx\KirbyBlade\Foundation\ViteException;
 
 describe('kirby directives', function () {
     beforeEach(function () {
-        $this->html = render(App(props: [
+        $this->html = render(kirbyApp(props: [
             'translations' => [
                 'en' => [
                     'greeting' => 'Hello translation',
@@ -123,7 +123,7 @@ it('renders the react refresh with the vite dev server', function () {
     $index = temporarySite();
     file_put_contents($index.'/hot', 'http://localhost:5173');
 
-    expect(render(App(roots: ['index' => $index]), 'directives'))
+    expect(render(kirbyApp(roots: ['index' => $index]), 'directives'))
         ->toContain("import RefreshRuntime from 'http://localhost:5173/@react-refresh'")
         ->toContain('<script type="module" src="http://localhost:5173/@vite/client"></script>');
 });
@@ -144,7 +144,7 @@ it('renders the fonts with the vite dev server', function () {
         'families' => ['sans' => ['family' => 'Instrument Sans'], 'mono' => ['family' => 'JetBrains Mono']],
     ]));
 
-    expect(render(App(roots: ['index' => $index]), 'directives'))
+    expect(render(kirbyApp(roots: ['index' => $index]), 'directives'))
         ->toContain('<div class="fonts"><link rel="preload" as="font" href="http://localhost:5173/@fonts/instrument-sans-400.woff2" type="font/woff2" crossorigin="anonymous" /> <style> @font-face { font-family: \'Instrument Sans\'; } </style></div>');
 });
 
@@ -152,19 +152,19 @@ it('renders nothing without a fonts manifest', function () {
     $index = temporarySite();
     unlink($index.'/build/fonts-manifest.json');
 
-    App(roots: ['index' => $index]);
+    kirbyApp(roots: ['index' => $index]);
 
     expect((new Vite)->fonts()->toHtml())->toBe('');
 });
 
 it('throws for a font alias missing in the manifest', function () {
-    App();
+    kirbyApp();
 
     (new Vite)->fonts('serif');
 })->throws(ViteException::class, 'Font alias [serif] is not defined in the font manifest. Available aliases: sans, mono.');
 
 it('renders the font preloads with the csp nonce', function () {
-    App();
+    kirbyApp();
 
     $vite = new Vite;
     $vite->useCspNonce('abc');
@@ -175,7 +175,8 @@ it('renders the font preloads with the csp nonce', function () {
 });
 
 describe('compiled directives', function () {
-    beforeEach(fn () => App());
+    // Blaze prepends its version marker to the compiled output
+    beforeEach(fn () => kirbyApp(options: ['beebmx.kirby-blade.blaze' => false]));
 
     it('passes the redirect status code', function () {
         expect(Blade::compileString("@go('/about', 301)"))

@@ -12,7 +12,7 @@
         "kirby5",
         "kirby6"
     ],
-    "version": "7.1.1",
+    "version": "7.2.0",
     "type": "kirby-plugin",
     "license": "MIT",
     "homepage": "https://github.com/beebmx/kirby-blade",
@@ -27,6 +27,7 @@
         "beebmx/blade": "^1.10",
         "getkirby/composer-installer": "^1.2",
         "illuminate/view": "^12.0|^13.0",
+        "livewire/blaze": "^1.0",
         "ramsey/uuid": "^4.7"
     },
     "conflict": {

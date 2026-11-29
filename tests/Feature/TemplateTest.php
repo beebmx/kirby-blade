@@ -4,34 +4,34 @@ use Beebmx\KirbyBlade\Template;
 use Illuminate\View\ViewException;
 
 it('renders a blade template with the kirby data', function () {
-    expect(render(App(), 'home'))
+    expect(render(kirbyApp(), 'home'))
         ->toContain('<h1>Home</h1>')
         ->toContain('<p>Greetings from Fixtures</p>');
 });
 
 it('renders php snippets inside blade templates', function () {
-    expect(render(App(), 'home'))
+    expect(render(kirbyApp(), 'home'))
         ->toContain('<div class="plain">[php-snippet on Home]</div>');
 });
 
 it('renders anonymous blade components', function () {
-    expect(render(App(), 'home'))
+    expect(render(kirbyApp(), 'home'))
         ->toContain('<span class="badge">component</span>');
 });
 
 it('registers the kirby directives', function () {
-    expect(render(App(), 'home'))
+    expect(render(kirbyApp(), 'home'))
         ->toContain('<p>Hello <strong>Kirby</strong></p>');
 });
 
 it('registers the auth and guest if statements', function () {
-    expect(render(App(), 'home'))
+    expect(render(kirbyApp(), 'home'))
         ->toContain('guest')
         ->not->toContain('member');
 });
 
 it('registers custom directives from the options', function () {
-    $kirby = App(options: [
+    $kirby = kirbyApp(options: [
         'beebmx.kirby-blade.directives' => [
             'shout' => fn (string $text) => "<?php echo strtoupper($text) ?>",
         ],
@@ -43,7 +43,7 @@ it('registers custom directives from the options', function () {
 });
 
 it('registers custom if statements from the options', function () {
-    App(options: [
+    kirbyApp(options: [
         'beebmx.kirby-blade.ifs' => [
             'enabled' => fn () => true,
         ],
@@ -53,7 +53,7 @@ it('registers custom if statements from the options', function () {
 });
 
 it('renders regular php templates with slots', function () {
-    expect(render(App(), 'about'))
+    expect(render(kirbyApp(), 'about'))
         ->toStartWith('<html><body>')
         ->toContain('About: About')
         ->toContain('<div class="plain">[php-snippet on About]</div>')
@@ -61,18 +61,18 @@ it('renders regular php templates with slots', function () {
 });
 
 it('renders regular php templates with plain snippets', function () {
-    expect(render(App(), 'legacy'))
+    expect(render(kirbyApp(), 'legacy'))
         ->toContain('<main>Legacy: Legacy</main>');
 });
 
 it('supports template stacks', function () {
-    expect(render(App(), 'stack'))
+    expect(render(kirbyApp(), 'stack'))
         ->toStartWith('<html><head><meta name="pushed"></head><body>')
         ->toContain('Stack page');
 })->skip(fn () => ! isKirby('6.0.0'), 'Template stacks require Kirby 6');
 
 it('renders blade templates registered by plugins', function () {
-    $kirby = App(props: [
+    $kirby = kirbyApp(props: [
         'templates' => [
             'plugin-page' => fixtures('plugin/templates/plugin-page.blade.php'),
         ],
@@ -83,7 +83,7 @@ it('renders blade templates registered by plugins', function () {
 });
 
 it('resolves the template file only once', function () {
-    $kirby = App(roots: ['index' => temporarySite()]);
+    $kirby = kirbyApp(roots: ['index' => temporarySite()]);
     $template = $kirby->template('home');
     $file = $template->file();
 
@@ -95,5 +95,5 @@ it('resolves the template file only once', function () {
 });
 
 it('surfaces the original exception thrown inside a blade template', function () {
-    render(App(), 'broken');
+    render(kirbyApp(), 'broken');
 })->throws(ViewException::class, 'Call to undefined function this_function_does_not_exist()');

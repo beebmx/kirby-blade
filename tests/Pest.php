@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Facade;
 use Kirby\CLI\CLI;
 use Kirby\Cms\App as Kirby;
 use Kirby\Filesystem\Dir;
+use Kirby\Filesystem\F;
 
 require_once __DIR__.'/../index.php';
 
@@ -16,8 +17,17 @@ require_once __DIR__.'/../index.php';
 |--------------------------------------------------------------------------
 */
 
-afterEach(function () {
-    Dir::remove(cachePath());
+// The suite starts without the cache of a previous run
+Dir::remove(cachePath());
+
+// Every test starts without the cache (like the compiled views) of the previous one,
+// except the sessions, which Kirby writes when PHP shuts down, after the tests
+pest()->in('Feature')->afterEach(function () {
+    foreach (glob(cachePath().'/*') as $path) {
+        if (basename($path) !== 'sessions') {
+            is_dir($path) ? Dir::remove($path) : F::remove($path);
+        }
+    }
 });
 
 /*
@@ -39,7 +49,7 @@ function cachePath(): string
  * `$roots` and `$options` are merged with the defaults, and
  * `$props` are added to the app props (e.g. `snippets`, `templates`, `hooks`)
  */
-function App(array $roots = [], array $options = [], array $props = [], string $domain = 'example.com'): Kirby
+function kirbyApp(array $roots = [], array $options = [], array $props = [], string $domain = 'example.com'): Kirby
 {
     // Kirby registers Whoops as error handler on every new instance
     Kirby::$enableWhoops = false;
@@ -82,7 +92,7 @@ function fixtures(string $path = ''): string
  */
 function AppWithCustomDirectives(string $environment = 'testing'): Kirby
 {
-    return App(
+    return kirbyApp(
         options: [
             'beebmx.kirby-blade.ifs' => [
                 'env' => fn ($expected) => $environment === $expected,
@@ -123,6 +133,54 @@ function temporarySite(): string
     Dir::copy(fixtures(), $index);
 
     return $index;
+}
+
+/**
+ * Returns the contents of the compiled views, keyed by their file name
+ */
+function compiledViews(): array
+{
+    $views = [];
+
+    foreach (glob(cachePath().'/views/*.php') as $file) {
+        $views[basename($file)] = file_get_contents($file);
+    }
+
+    return $views;
+}
+
+/**
+ * Returns the compiled view that contains the given string
+ */
+function compiledViewWith(string $needle): ?string
+{
+    foreach (compiledViews() as $contents) {
+        if (str_contains($contents, $needle)) {
+            return $contents;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Compiles the given Blaze fixture component and returns its compiled view
+ */
+function compiledComponent(string $name): string
+{
+    $path = fixtures("site/templates/components/blaze/{$name}.blade.php");
+
+    Blade::compile($path);
+
+    return file_get_contents(Blade::getCompiledPath($path));
+}
+
+/**
+ * Creates a Kirby instance with Blaze disabled
+ */
+function withoutBlaze(array $roots = []): Kirby
+{
+    return kirbyApp(roots: $roots, options: ['beebmx.kirby-blade.blaze' => false]);
 }
 
 /**

@@ -2,6 +2,7 @@
 
 namespace Beebmx\KirbyBlade;
 
+use Beebmx\KirbyBlade\Blaze\BlazeServiceProvider;
 use Exception;
 use Illuminate\Contracts\Container\Container as ContainerInterface;
 use Kirby\Cms\App as Kirby;
@@ -114,6 +115,7 @@ class Template extends KirbyTemplate
         static::addViewLocation($blade, Snippet::getPathSnippets());
         static::setDirectives($blade);
         static::setIfStatements($blade);
+        static::bootBlaze($blade);
 
         return static::$booted = $blade;
     }
@@ -136,6 +138,20 @@ class Template extends KirbyTemplate
         if (! in_array(realpath($path) ?: $path, $finder->getPaths(), true)) {
             $finder->addLocation($path);
         }
+    }
+
+    protected static function bootBlaze(Blade $blade): void
+    {
+        $provider = new BlazeServiceProvider($blade->container());
+
+        if (! BlazeServiceProvider::enabled()) {
+            $provider->registerDirectives();
+
+            return;
+        }
+
+        $provider->register();
+        $provider->boot();
     }
 
     protected static function setDirectives(Blade $blade): void

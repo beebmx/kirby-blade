@@ -4,6 +4,7 @@ namespace Beebmx\KirbyBlade\Console;
 
 use Beebmx\KirbyBlade\Template;
 use Kirby\CLI\CLI;
+use Kirby\Filesystem\Dir;
 use Kirby\Filesystem\F;
 use RuntimeException;
 
@@ -28,7 +29,7 @@ class ViewClearCommand
             ->forgetCompiledOrNotExpired();
 
         foreach (glob("{$path}/*") as $view) {
-            F::remove($view);
+            is_dir($view) ? Dir::remove($view) : F::remove($view);
         }
 
         $cli->out('Compiled views cleared successfully.');

@@ -4,7 +4,7 @@ use Beebmx\KirbyBlade\Console\MakeComponentCommand;
 use Beebmx\KirbyBlade\Console\ViewClearCommand;
 
 it('clears the compiled views', function (bool $bootstrap) {
-    $kirby = App(options: ['beebmx.kirby-blade.bootstrap' => $bootstrap]);
+    $kirby = kirbyApp(options: ['beebmx.kirby-blade.bootstrap' => $bootstrap]);
     render($kirby, 'home');
 
     $views = $kirby->option('beebmx.kirby-blade.views')();
@@ -20,7 +20,7 @@ it('clears the compiled views', function (bool $bootstrap) {
 ]);
 
 it('clears the compiled views before blade is booted', function () {
-    App(options: ['beebmx.kirby-blade.bootstrap' => false]);
+    kirbyApp(options: ['beebmx.kirby-blade.bootstrap' => false]);
 
     (new ViewClearCommand)($cli = cli());
 
@@ -29,7 +29,7 @@ it('clears the compiled views before blade is booted', function () {
 
 it('makes an anonymous component view', function (bool $bootstrap) {
     $index = temporarySite();
-    App(roots: ['index' => $index], options: ['beebmx.kirby-blade.bootstrap' => $bootstrap]);
+    kirbyApp(roots: ['index' => $index], options: ['beebmx.kirby-blade.bootstrap' => $bootstrap]);
 
     (new MakeComponentCommand)($cli = cli(['name' => 'notice', 'view' => true]));
 
@@ -42,7 +42,7 @@ it('makes an anonymous component view', function (bool $bootstrap) {
 
 it('makes a component class and its view', function () {
     $index = temporarySite();
-    App(roots: ['index' => $index]);
+    kirbyApp(roots: ['index' => $index]);
 
     (new MakeComponentCommand)($cli = cli(['name' => 'Banner']));
 
@@ -57,7 +57,7 @@ it('makes a component class and its view', function () {
 
 it('does not make the view when the component class already exists', function () {
     $index = temporarySite();
-    App(roots: ['index' => $index]);
+    kirbyApp(roots: ['index' => $index]);
     file_put_contents($index.'/app/View/Components/Orphan.php', '<?php // existing');
 
     (new MakeComponentCommand)($cli = cli(['name' => 'Orphan']));
@@ -69,7 +69,7 @@ it('does not make the view when the component class already exists', function ()
 
 it('does not make the view when the component name is reserved', function () {
     $index = temporarySite();
-    App(roots: ['index' => $index]);
+    kirbyApp(roots: ['index' => $index]);
 
     (new MakeComponentCommand)($cli = cli(['name' => 'Class']));
 
@@ -79,7 +79,7 @@ it('does not make the view when the component name is reserved', function () {
 
 it('overwrites an existing component with the force option', function () {
     $index = temporarySite();
-    App(roots: ['index' => $index]);
+    kirbyApp(roots: ['index' => $index]);
     file_put_contents($index.'/app/View/Components/Orphan.php', '<?php // existing');
     file_put_contents($index.'/site/templates/components/orphan.blade.php', 'existing');
 
@@ -99,7 +99,7 @@ it('declares the force option for the make component command', function () {
 it('explains when the composer file for component classes is missing', function () {
     $index = temporarySite();
     unlink($index.'/composer.json');
-    App(roots: ['index' => $index]);
+    kirbyApp(roots: ['index' => $index]);
 
     (new MakeComponentCommand)(cli(['name' => 'Banner']));
 })->throws(RuntimeException::class, 'Unable to detect application namespace');

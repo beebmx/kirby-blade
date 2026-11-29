@@ -29,7 +29,7 @@ it('replaces invalid utf-8 instead of returning an empty string', function () {
 });
 
 it('echoes null, enums, numbers and fields in blade templates', function () {
-    expect(render(App(), 'echo'))
+    expect(render(kirbyApp(), 'echo'))
         ->toContain('<div class="null">[]</div>')
         ->toContain('<div class="enum">[active]</div>')
         ->toContain('<div class="number">[1.5]</div>')

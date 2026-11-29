@@ -2,6 +2,19 @@
 
 All notable changes to `Kirby Blade` will be documented in this file.
 
+## 7.2.0 - 2026-11-29
+
+- Added [Blaze](https://github.com/livewire/blaze) support for the anonymous components marked with `@blaze`, which are compiled into PHP functions instead of going through Blade's rendering pipeline. The `memo` and `fold` strategies are supported as parameters of the directive (`@blaze(memo: true)`, `@blaze(fold: true)`), and so are the `safe` and `unsafe` parameters, which choose the props, slots and attributes that may fold when dynamic (`@blaze(fold: true, safe: ['level'])`) or abort folding (`@blaze(fold: true, unsafe: ['slot'])`). Components without `@blaze` are still rendered by Blade.
+- Added `livewire/blaze` `^1.0` as a dependency.
+- Added the `beebmx.kirby-blade.blaze` option, enabled by default. When it's disabled, `@blaze`, `@unblaze` and `@endunblaze` compile to nothing, so the components marked with `@blaze` render the same HTML with Blade.
+- Added the `Beebmx\KirbyBlade\Blaze` classes, which extend Blaze's service provider, `BladeService`, `BlazeRuntime` and `Debugger` to work with Kirby Blade's container. Blaze's directory optimization (`Blaze::optimize()`) and its debugger are not supported.
+- Added the `app()` and `config()` helpers, declared only when they don't exist, since Blaze uses them. `app()` returns Kirby Blade's container and `config()` its configuration.
+- Views compiled with Blaze are stored with the `blaze.php` extension, apart from the ones compiled without it, so turning Blaze on or off doesn't require clearing the compiled views.
+- The `config` and `events` bindings of the container are now shared instances, like in Laravel, instead of a new instance on every resolution.
+- The resolved Laravel facades are cleared when the container is set up, so Blaze keeps working after the shared container is flushed, like with `Schedule::destroy()` of `beebmx/kirby-scheduler`.
+- The `view:clear` command now also removes the directories inside the compiled views directory, like the one Blaze uses for folded components.
+- Added a Blaze section to the README and documented the `app()` and `config()` helpers in the Conflicts section.
+
 ## 7.1.1 - 2026-11-29
 
 - Added the `@fonts` directive, for the fonts of the `fonts` option of `laravel-vite-plugin` (`bunny()`, `google()`, `fontsource()` and local fonts). It renders the `<link rel="preload" as="font">` tags and the `<style>` with the `@font-face` rules and CSS variables of every family, or only of the given aliases (`@fonts('inter')` or `@fonts(['inter', 'mono'])`). It reads `fonts-manifest.json` from the build directory, or `fonts-manifest.dev.json` next to the `hot` file while the Vite dev server runs, and renders nothing when there is no font manifest. An alias that isn't in the manifest throws a `ViteException` with the available aliases.

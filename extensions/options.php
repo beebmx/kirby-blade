@@ -4,6 +4,7 @@ use Kirby\Cms\App;
 
 return [
     'app_path' => 'app',
+    'blaze' => true,
     'bootstrap' => true,
     'directives' => [],
     'ifs' => [],

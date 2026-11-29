@@ -1,7 +1,7 @@
 <?php
 
 it('extends a blade layout', function () {
-    expect(render(App(), 'layout'))
+    expect(render(kirbyApp(), 'layout'))
         ->toStartWith('<!doctype html>')
         ->toContain('<title>Fixtures | Layout</title>')
         ->toContain('<h1>Layout: Layout</h1>')
@@ -9,13 +9,13 @@ it('extends a blade layout', function () {
 });
 
 it('passes the controller data to blade templates', function () {
-    expect(render(App(), 'controller'))
+    expect(render(kirbyApp(), 'controller'))
         ->toContain('<title>Fixtures | Controller</title>')
         ->toContain('<p>Blade Controller: bar</p>');
 });
 
 it('renders content representations with their own controller', function () {
-    $kirby = App();
+    $kirby = kirbyApp();
     $page = $kirby->page('controller');
     $kirby->site()->visit($page);
 
@@ -24,7 +24,7 @@ it('renders content representations with their own controller', function () {
 });
 
 it('prefers the blade template over a php template with the same name', function () {
-    expect(render(App(), 'home'))
+    expect(render(kirbyApp(), 'home'))
         ->toContain('<h1>Home</h1>')
         ->not->toContain('PHP home');
 });

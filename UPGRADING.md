@@ -1,5 +1,44 @@
 # Upgrade Guide
 
+## Upgrading to 7.2.0 from 7.1.x
+
+### High impact changes
+
+#### The `app()` and `config()` helpers are declared
+
+Kirby Blade now includes [Blaze](https://github.com/livewire/blaze), which calls Laravel's `app()` and `config()` helpers, so Kirby Blade declares them when they don't exist. `app()` returns Kirby Blade's container, and `config()` its configuration.
+
+PHP function names are case-insensitive, so if your site or one of your plugins declares its own `app()` or `App()` function without checking if it exists, it ends with a `Cannot redeclare function app()` error. The same applies to `config()`. Rename your function, or declare it inside `function_exists()`:
+
+```php
+if (! function_exists('app')) {
+    function app()
+    {
+        // ...
+    }
+}
+```
+
+Keep in mind that Blaze then calls your function instead of Kirby Blade's, so it must behave like Laravel's: `app()` returns the container and `app($abstract)` resolves `$abstract` from it, and `config($key, $default)` returns a configuration value.
+
+### Low impact changes
+
+#### Blaze is enabled by default
+
+Blaze only changes the components marked with `@blaze`, so your templates, snippets and components render the same after upgrading. To disable Blaze, set the new option in your `config.php`, and the components marked with `@blaze` are rendered by Blade:
+
+```php
+'beebmx.kirby-blade.blaze' => false,
+```
+
+#### Compiled views are stored with a new extension
+
+While Blaze is enabled, views are compiled with the `blaze.php` extension, so all your views are compiled again after upgrading. The views compiled by `7.1.x` aren't used anymore; remove them with `kirby view:clear`.
+
+#### The `view:clear` command removes directories
+
+The `view:clear` command now removes the directories inside the compiled views directory too, like the one Blaze uses for folded components. If you set the `beebmx.kirby-blade.views` option to a directory that contains other directories, move them somewhere else.
+
 ## Upgrading to 7.1.0 from 7.0.x
 
 ### High impact changes
