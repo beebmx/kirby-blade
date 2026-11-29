@@ -1,6 +1,8 @@
 <?php
 
 use Beebmx\KirbyBlade\Facades\Blade;
+use Beebmx\KirbyBlade\Foundation\Vite;
+use Beebmx\KirbyBlade\Foundation\ViteException;
 
 describe('kirby directives', function () {
     beforeEach(function () {
@@ -46,6 +48,25 @@ describe('kirby directives', function () {
         expect($this->html)
             ->toContain('<link rel="stylesheet" href="http://example.com/build/assets/app-C_Q8FkwN.css" />')
             ->toContain('<script type="module" src="http://example.com/build/assets/app-CxBqiQ7E.js"></script>');
+    });
+
+    it('renders the vite preloads from the manifest', function () {
+        expect($this->html)
+            ->toContain('<link rel="preload" as="style" href="http://example.com/build/assets/app-C_Q8FkwN.css" />')
+            ->toContain('<link rel="modulepreload" as="script" href="http://example.com/build/assets/app-CxBqiQ7E.js" />');
+    });
+
+    it('renders the fonts from the manifest', function () {
+        expect($this->html)
+            ->toContain('<div class="fonts"><link rel="preload" as="font" href="http://example.com/build/assets/instrument-sans-400-D4h2kLmN.woff2" type="font/woff2" crossorigin="anonymous" /> <link rel="preload" as="font" href="http://example.com/build/assets/jetbrains-mono-400-Qw8rT1pZ.woff2" type="font/woff2" crossorigin="anonymous" /> <style>')
+            ->toContain("--font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, monospace; } </style></div>");
+    });
+
+    it('renders only the fonts of the given aliases', function () {
+        expect($this->html)
+            ->toContain('<div class="fonts-alias"><link rel="preload" as="font" href="http://example.com/build/assets/jetbrains-mono-400-Qw8rT1pZ.woff2" type="font/woff2" crossorigin="anonymous" /> <style>')
+            ->toContain(":root { --font-mono: 'JetBrains Mono', ui-monospace, monospace; } </style></div>")
+            ->not->toContain('<div class="fonts-alias"><link rel="preload" as="font" href="http://example.com/build/assets/instrument-sans');
     });
 
     it('renders blade snippets', function () {
@@ -107,6 +128,52 @@ it('renders the react refresh with the vite dev server', function () {
         ->toContain('<script type="module" src="http://localhost:5173/@vite/client"></script>');
 });
 
+it('renders the fonts with the vite dev server', function () {
+    $index = temporarySite();
+    file_put_contents($index.'/hot', 'http://localhost:5173');
+    file_put_contents($index.'/fonts-manifest.dev.json', json_encode([
+        'version' => 1,
+        'style' => ['inline' => "@font-face { font-family: 'Instrument Sans'; }"],
+        'preloads' => [[
+            'alias' => 'sans',
+            'url' => 'http://localhost:5173/@fonts/instrument-sans-400.woff2',
+            'as' => 'font',
+            'type' => 'font/woff2',
+            'crossorigin' => 'anonymous',
+        ]],
+        'families' => ['sans' => ['family' => 'Instrument Sans'], 'mono' => ['family' => 'JetBrains Mono']],
+    ]));
+
+    expect(render(App(roots: ['index' => $index]), 'directives'))
+        ->toContain('<div class="fonts"><link rel="preload" as="font" href="http://localhost:5173/@fonts/instrument-sans-400.woff2" type="font/woff2" crossorigin="anonymous" /> <style> @font-face { font-family: \'Instrument Sans\'; } </style></div>');
+});
+
+it('renders nothing without a fonts manifest', function () {
+    $index = temporarySite();
+    unlink($index.'/build/fonts-manifest.json');
+
+    App(roots: ['index' => $index]);
+
+    expect((new Vite)->fonts()->toHtml())->toBe('');
+});
+
+it('throws for a font alias missing in the manifest', function () {
+    App();
+
+    (new Vite)->fonts('serif');
+})->throws(ViteException::class, 'Font alias [serif] is not defined in the font manifest. Available aliases: sans, mono.');
+
+it('renders the font preloads with the csp nonce', function () {
+    App();
+
+    $vite = new Vite;
+    $vite->useCspNonce('abc');
+
+    expect($vite->fonts('sans')->toHtml())
+        ->toContain('crossorigin="anonymous" nonce="abc" />')
+        ->toContain('<style nonce="abc">');
+});
+
 describe('compiled directives', function () {
     beforeEach(fn () => App());
 
@@ -118,6 +185,13 @@ describe('compiled directives', function () {
     it('passes the vite build directory', function () {
         expect(Blade::compileString("@vite('resources/js/app.js', 'dist')"))
             ->toBe("<?php echo (new Beebmx\\KirbyBlade\\Foundation\\Vite)('resources/js/app.js', 'dist'); ?>");
+    });
+
+    it('passes the font aliases', function () {
+        expect(Blade::compileString("@fonts(['sans', 'mono'])"))
+            ->toBe("<?php echo (new Beebmx\\KirbyBlade\\Foundation\\Vite)->fonts(['sans', 'mono']); ?>")
+            ->and(Blade::compileString('@fonts'))
+            ->toBe('<?php echo (new Beebmx\\KirbyBlade\\Foundation\\Vite)->fonts(); ?>');
     });
 });
 

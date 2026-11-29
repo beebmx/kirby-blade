@@ -88,7 +88,7 @@ if (! function_exists('vite')) {
     /**
      * @throws Exception
      */
-    function vite($entrypoints, $buildDirectory = 'build'): HtmlString
+    function vite($entrypoints, $buildDirectory = null): HtmlString
     {
         return (new Vite)($entrypoints, $buildDirectory);
     }

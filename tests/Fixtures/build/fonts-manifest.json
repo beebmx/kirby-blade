@@ -1,0 +1,56 @@
+{
+    "version": 1,
+    "style": {
+        "file": "assets/fonts-B3kZ9xQa.css",
+        "familyStyles": {
+            "sans": "@font-face { font-family: 'Instrument Sans'; font-weight: 400; src: url('/build/assets/instrument-sans-400-D4h2kLmN.woff2') format('woff2'); }",
+            "mono": "@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url('/build/assets/jetbrains-mono-400-Qw8rT1pZ.woff2') format('woff2'); }"
+        },
+        "variables": {
+            "sans": "--font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;",
+            "mono": "--font-mono: 'JetBrains Mono', ui-monospace, monospace;"
+        }
+    },
+    "preloads": [
+        {
+            "alias": "sans",
+            "family": "Instrument Sans",
+            "weight": 400,
+            "style": "normal",
+            "file": "assets/instrument-sans-400-D4h2kLmN.woff2",
+            "as": "font",
+            "type": "font/woff2",
+            "crossorigin": "anonymous"
+        },
+        {
+            "alias": "mono",
+            "family": "JetBrains Mono",
+            "weight": 400,
+            "style": "normal",
+            "file": "assets/jetbrains-mono-400-Qw8rT1pZ.woff2",
+            "as": "font",
+            "type": "font/woff2",
+            "crossorigin": "anonymous"
+        }
+    ],
+    "families": {
+        "sans": {
+            "family": "Instrument Sans",
+            "variable": "--font-sans",
+            "variants": {
+                "400:normal": {
+                    "files": [{ "file": "assets/instrument-sans-400-D4h2kLmN.woff2", "format": "woff2" }]
+                }
+            }
+        },
+        "mono": {
+            "family": "JetBrains Mono",
+            "variable": "--font-mono",
+            "variants": {
+                "400:normal": {
+                    "files": [{ "file": "assets/jetbrains-mono-400-Qw8rT1pZ.woff2", "format": "woff2" }]
+                }
+            }
+        }
+    }
+}

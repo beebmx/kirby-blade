@@ -286,6 +286,10 @@ class Template extends KirbyTemplate
             return '<?php echo (new Beebmx\KirbyBlade\Foundation\Vite)->reactRefresh(); ?>';
         });
 
+        $blade->compiler()->directive('fonts', function (string $expression) {
+            return "<?php echo (new Beebmx\KirbyBlade\Foundation\Vite)->fonts($expression); ?>";
+        });
+
         foreach (Kirby::instance()->option('beebmx.kirby-blade.directives', []) as $directive => $callback) {
             $blade->compiler()->directive($directive, $callback);
         }

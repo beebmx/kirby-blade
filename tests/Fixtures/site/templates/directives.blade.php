@@ -32,3 +32,5 @@
 <div class="kti-breaks">@kti("One\nTwo")</div>
 <div class="kti-options">@kti("One\nTwo", ['markdown' => ['breaks' => false]])</div>
 <div class="react">@viteReactRefresh</div>
+<div class="fonts">@fonts</div>
+<div class="fonts-alias">@fonts('mono')</div>

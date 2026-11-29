@@ -112,6 +112,7 @@ Kirby Blade comes with the following directives. They call Kirby's classes direc
 | `@js($url, $options)`                                       | Renders a `<script>` tag                                          |
 | `@vite($entrypoints, $buildDirectory)`                      | Renders the Vite tags from the manifest, or from the dev server   |
 | `@viteReactRefresh`                                         | Renders the React refresh script while the Vite dev server runs   |
+| `@fonts($aliases)`                                          | Renders the font preloads and styles from the Vite `fonts` option |
 | `@image($path)`                                             | Renders an `<img>` tag, for the first image of the page if no path is given |
 | `@svg($file)`                                               | Renders the content of an SVG file inline                         |
 | `@attr($attributes)`                                        | Renders HTML attributes, like `@attr(['data-id' => 7, 'hidden' => true])` |
@@ -322,6 +323,48 @@ You can also send data to the components via "slots" and attributes:
 ````
 
 All the documentation related to [Components](https://laravel.com/docs/13.x/blade#components) is in the Laravel website.
+
+## Vite
+
+Kirby Blade works with [laravel-vite-plugin](https://github.com/laravel/vite-plugin), including its `fonts` option:
+
+```js
+import { defineConfig } from 'vite'
+import laravel, { refreshPaths } from 'laravel-vite-plugin'
+import { bunny } from 'laravel-vite-plugin/fonts'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [
+    tailwindcss(),
+    laravel({
+      input: ['resources/css/app.css', 'resources/js/app.js'],
+      refresh: [...refreshPaths, 'site/templates/**'],
+      fonts: [
+        bunny('Inter', {
+          weights: [400, 500, 600],
+        }),
+      ],
+    }),
+  ],
+  resolve: {
+    alias: {
+      '@': '/resources/js',
+    },
+  },
+})
+```
+
+Then render the fonts and the assets in the `<head>` of your layout:
+
+```blade
+<head>
+    @fonts
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+```
+
+`@fonts` renders the preload tags and the `@font-face` rules of every font. Each font gets an alias and a CSS variable from its name (`inter` and `--font-inter`), so you can render only some of them with `@fonts('inter')` or `@fonts(['inter', 'mono'])`. In development, both directives use the Vite dev server while its `hot` file exists.
 
 ## Conflicts
 
