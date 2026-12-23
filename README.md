@@ -23,14 +23,16 @@ The PHP versions you can use depend on your Kirby version:
 
 ### Version support
 
-| Version   | Kirby 3 | Kirby 4 | Kirby 5 | Kirby 6 | PHP  |
-|-----------|:-------:|:-------:|:-------:|:-------:|------|
-| 7.x       |    ❌    |    ✅    |    ✅    |    ✅    | 8.4+ |
-| 6.1 – 6.2 |    ❌    |    ✅    |    ✅    |    ❌    | 8.2+ |
-| 6.0       |    ❌    |    ✅    |    ❌    |    ❌    | 8.2+ |
-| 5.x       |    ❌    |    ✅    |    ❌    |    ❌    | 8.1+ |
-| 4.x       |    ✅    |    ❌    |    ❌    |    ❌    | 8.0+ |
-| 1.x – 3.x |    ✅    |    ❌    |    ❌    |    ❌    | 7.1+ |
+| Version     | Kirby 3 | Kirby 4 | Kirby 5 | Kirby 6 | PHP  |
+|-------------|:-------:|:-------:|:-------:|:-------:|------|
+| 7.x         |    ❌    |    ✅    |    ✅    |    ✅    | 8.4+ |
+| 6.2.9       |    ❌    |    ✅    |    ✅    |    ❌    | 8.4+ |
+| 6.1 – 6.2.8 |    ❌    |    ✅    |    ✅    |    ❌    | 8.2+ |
+| 6.0         |    ❌    |    ✅    |    ❌    |    ❌    | 8.2+ |
+| 5.1 – 5.4   |    ❌    |    ✅    |    ❌    |    ❌    | 8.2+ |
+| 5.0         |    ❌    |    ✅    |    ❌    |    ❌    | 8.1+ |
+| 4.x         |    ✅    |    ❌    |    ❌    |    ❌    | 8.0+ |
+| 1.x – 3.x   |    ✅    |    ❌    |    ❌    |    ❌    | 7.1+ |
 
 ## Installation
 
@@ -60,13 +62,14 @@ All the documentation about Laravel Blade is in the [official documentation](htt
 
 The default values of the package are:
 
-| Option                        | Default          | Values   | Description                                       |
-|:------------------------------|:-----------------|:---------|:--------------------------------------------------|
-| beebmx.kirby-blade.bootstrap  | true             | (bool)   | Enable blade facade after the plugin is available |
-| beebmx.kirby-blade.views      | site/cache/views | (string) | Location of the views cached                      |
-| beebmx.kirby-blade.directives | []               | (array)  | Array with the custom directives                  |
-| beebmx.kirby-blade.ifs        | []               | (array)  | Array with the custom if statements               |
-| beebmx.kirby-blade.blaze      | true             | (bool)   | Compile the components marked with `@blaze`       |
+| Option                        | Default          | Values            | Description                                                      |
+|:------------------------------|:-----------------|:------------------|:-----------------------------------------------------------------|
+| beebmx.kirby-blade.bootstrap  | true             | (bool)            | Enable blade facade after the plugin is available                |
+| beebmx.kirby-blade.views      | site/cache/views | (string, Closure) | Location of the views cached                                     |
+| beebmx.kirby-blade.directives | []               | (array)           | Array with the custom directives                                 |
+| beebmx.kirby-blade.ifs        | []               | (array)           | Array with the custom if statements                              |
+| beebmx.kirby-blade.blaze      | true             | (bool)            | Compile the components marked with `@blaze`                      |
+| beebmx.kirby-blade.app_path   | app              | (string)          | Directory of the class components, from the base of your project |
 
 All the values can be updated in the `config.php` file.
 
@@ -75,8 +78,10 @@ All the values can be updated in the `config.php` file.
 All the views generated are stored in `site/cache/views` directory or wherever you define your `cache` directory, but you can change this easily:
 
 ```php
-'beebmx.kirby-blade.views' => '/site/storage/views',
+'beebmx.kirby-blade.views' => fn () => kirby()->root('site') . '/storage/views',
 ```
+
+The value is used as a file system path, so build it from one of Kirby's roots.
 
 ### Directives
 

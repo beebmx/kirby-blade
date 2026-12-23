@@ -2,6 +2,14 @@
 
 All notable changes to `Kirby Blade` will be documented in this file.
 
+## 7.3.0 - 2026-12-23
+
+- Added skills for AI coding agents in the `.ai/skills` directory: `kirby-blade`, about using the package in a project, and `kirby-blade-upgrade`, about updating a project to a new version.
+- Documented the `beebmx.kirby-blade.app_path` option in the README.
+- Fixed the example of the `beebmx.kirby-blade.views` option in the README, which used an absolute path from the root of the disk.
+- Fixed the PHP versions required by `5.1` – `5.4` (`8.2+`) and `6.2.9` (`8.4+`) in the README, and the requirements of `6.x` in the upgrade guide.
+- Fixed the upgrade guide to `7.x`, which said that Blade snippets didn't return a string in `6.x`.
+
 ## 7.2.0 - 2026-11-29
 
 - Added [Blaze](https://github.com/livewire/blaze) support for the anonymous components marked with `@blaze`, which are compiled into PHP functions instead of going through Blade's rendering pipeline. The `memo` and `fold` strategies are supported as parameters of the directive (`@blaze(memo: true)`, `@blaze(fold: true)`), and so are the `safe` and `unsafe` parameters, which choose the props, slots and attributes that may fold when dynamic (`@blaze(fold: true, safe: ['level'])`) or abort folding (`@blaze(fold: true, unsafe: ['slot'])`). Components without `@blaze` are still rendered by Blade.

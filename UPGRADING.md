@@ -78,11 +78,11 @@ Kirby Blade `7.x` adds support for Kirby `6` while keeping support for Kirby `4`
 
 ### Requirements
 
-| Dependency        | 6.x            | 7.x                 |
-|:------------------|:---------------|:--------------------|
-| PHP               | `8.2+`         | `8.4+`              |
-| Kirby             | `4`, `5`       | `4`, `5`, `6`       |
-| `illuminate/view` | `10` – `13`    | `12`, `13`          |
+| Dependency        | 6.0 – 6.2.8                    | 6.2.9      | 7.x           |
+|:------------------|:-------------------------------|:-----------|:--------------|
+| PHP               | `8.2+`                         | `8.4+`     | `8.4+`        |
+| Kirby             | `4`, `5` (since `6.1`)         | `4`, `5`   | `4`, `5`, `6` |
+| `illuminate/view` | `10`, `11`, `12` (since `6.1`) | `12`, `13` | `12`, `13`    |
 
 > [!NOTE]
 > The PHP versions you can use depend on your Kirby version: Kirby `4` supports PHP up to `8.4`, so a Kirby `4` site needs exactly PHP `8.4`. Kirby `5` supports PHP `8.4` and `8.5`, and Kirby `6` supports PHP `8.4` to `8.6`.
@@ -171,11 +171,11 @@ Blade snippets now follow the same lookup order as Kirby: for each name, the `si
 - Blade snippets registered by plugins (`'snippets' => ['card' => __DIR__ . '/snippets/card.blade.php']`) are rendered with Blade, instead of as plain PHP.
 - Blade templates registered by plugins are rendered with Blade, instead of failing with a "View not found" error.
 
-#### Blade templates and snippets return rendered strings
+#### Blade templates and snippets render explicitly
 
-`Beebmx\KirbyBlade\Template::render()` and `Beebmx\KirbyBlade\Snippet::factory()` now return the rendered HTML as a `string`, instead of an `Illuminate\View\View` object.
+`Beebmx\KirbyBlade\Template::render()` and `Beebmx\KirbyBlade\Snippet::factory()` now render the view themselves, instead of returning an `Illuminate\View\View` object that PHP converted to a `string` because of their return type.
 
-If you call `snippet('name', return: true)` for a Blade snippet, you now receive a string.
+The result is the same, so no change is needed: `snippet('name', return: true)` returns a string for a Blade snippet, as in `6.x`. The difference is how errors are shown, as described below.
 
 #### Errors show the real exception
 
