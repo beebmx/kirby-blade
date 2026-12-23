@@ -2,6 +2,10 @@
 
 All notable changes to `Kirby Blade` will be documented in this file.
 
+## 7.3.1 - 2026-12-23
+
+- Fixed the Kirby 4 jobs of the GitHub workflow, which failed because Composer blocks `phpmailer/phpmailer` `6.10.0`, the version Kirby 4 requires, for its security advisories. The workflow now ignores the advisories of that package, only in those jobs. The code of the package doesn't change.
+
 ## 7.3.0 - 2026-12-23
 
 - Added skills for AI coding agents in the `.ai/skills` directory: `kirby-blade`, about using the package in a project, and `kirby-blade-upgrade`, about updating a project to a new version.

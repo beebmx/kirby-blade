@@ -66,6 +66,11 @@ jobs:
           extensions: ctype, curl, dom, fileinfo, filter, gd, iconv, intl, json, libxml, mbstring, openssl, simplexml, zip
           coverage: none
 
+      # Kirby 4 pins phpmailer/phpmailer 6.10.0, which Composer blocks because of its security advisories
+      - name: Allow the PHPMailer version of Kirby 4
+        if: matrix.kirby == '4'
+        run: composer config --json policy.advisories.ignore '["phpmailer/phpmailer"]'
+
       - name: Install dependencies
         run: |
           composer require "illuminate/view:^${{ matrix.laravel }}.0" --no-update --no-interaction
